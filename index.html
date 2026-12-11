@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G1731: Glyph Periscope</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">SANDSTONE MONOLITH COURTS</p>
+        <h1>G1731: <span>Glyph Periscope</span></h1>
+      </div>
+      <div class="top-actions">
+        <div class="stat"><small>LEVEL</small><strong id="levelLabel">01 / 05</strong></div>
+        <div class="stat"><small>GLYPHS</small><strong id="glyphLabel">0 / 3</strong></div>
+        <div class="stat"><small>SCORE</small><strong id="scoreLabel">0000</strong></div>
+        <button id="pauseBtn" class="small-btn">Pause</button>
+      </div>
+    </header>
+
+    <section class="game-card">
+      <div class="canvas-wrap">
+        <canvas id="gameCanvas" width="960" height="600" aria-label="Glyph Periscope game area"></canvas>
+        <div id="overlay" class="overlay">
+          <div class="overlay-panel">
+            <p class="eyebrow" id="overlayEyebrow">MISSION BRIEFING</p>
+            <h2 id="overlayTitle">Enter the Monolith</h2>
+            <p id="overlayText">Collect all three glyphs, rotate the prism gates, avoid the sentries, and reach the exit.</p>
+            <button id="overlayBtn" class="primary-btn">Start Game</button>
+          </div>
+        </div>
+      </div>
+      <footer class="hud">
+        <div class="objective"><span class="pulse"></span><span id="objectiveText">Objective: collect 3 glyphs and reach the exit.</span></div>
+        <div class="hint">Move: <b>WASD / Arrows</b> &nbsp; Rotate nearby prism: <b>E</b> &nbsp; Pause: <b>P</b></div>
+      </footer>
+    </section>
+
+    <section class="bottom-grid">
+      <article class="info-card">
+        <h3>HOW TO PLAY</h3>
+        <p>Explore the sandstone court. Collect every glowing glyph to unlock the exit. Stand near a prism and press <b>E</b> to rotate it and open or close routes.</p>
+      </article>
+      <article class="info-card">
+        <h3>WATCH OUT</h3>
+        <p>Red sentries patrol the court. Desert wind zones push you sideways. Touching a sentry or hazard costs one life.</p>
+      </article>
+      <article class="info-card lives-card">
+        <h3>EXPLORER INTEGRITY</h3>
+        <div id="livesLabel" class="lives">♥ ♥ ♥</div>
+        <p id="levelName">Level 1 — First Etching</p>
+      </article>
+    </section>
+    <p class="credit">A five-stage 2D canvas adventure · Built with HTML, CSS and JavaScript</p>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
