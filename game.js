@@ -44,6 +44,8 @@
     particles=[]; simulationTime=0; invulnerable=1.2; gameState=State.PLAYING;
     $("levelLabel").textContent=String(index+1).padStart(2,"0")+" / 05";
     $("glyphLabel").textContent="0 / "+glyphItems.length;
+    $("glyphProgress").max=glyphItems.length;
+    $("glyphProgress").value=0;
     $("levelName").textContent="Level "+(index+1)+" — "+d.name;
     $("objectiveText").textContent=index===0
       ?"Tutorial: move with WASD / arrows, then collect every glyph."
@@ -108,7 +110,7 @@
       if(Core.circlesOverlap(player.x,player.y,player.r,s.x,s.y,13))hurt();
     });
     if(gameState!==State.PLAYING)return;
-    glyphItems.forEach(g=>{g.phase+=dt*3;if(!g.taken&&Math.hypot(player.x-g.x,player.y-g.y)<player.r+13){g.taken=true;glyphs++;score+=100;burst(g.x,g.y,"#63d7c5",18);$("glyphLabel").textContent=glyphs+" / "+glyphItems.length;updateHUD();$("objectiveText").textContent="Glyph secured! "+(glyphItems.length-glyphs)+" remaining."; }});
+    glyphItems.forEach(g=>{g.phase+=dt*3;if(!g.taken&&Math.hypot(player.x-g.x,player.y-g.y)<player.r+13){g.taken=true;glyphs++;score+=100;burst(g.x,g.y,"#63d7c5",18);$("glyphLabel").textContent=glyphs+" / "+glyphItems.length;$("glyphProgress").value=glyphs;updateHUD();$("objectiveText").textContent="Glyph secured! "+(glyphItems.length-glyphs)+" remaining."; }});
     if(glyphs<glyphItems.length&&Math.hypot(player.x-exit.x,player.y-exit.y)<player.r+exit.r+10){
       const hint="Exit sealed — collect "+(glyphItems.length-glyphs)+" more glyph"+(glyphItems.length-glyphs===1?"":"s")+".";
       if($("objectiveText").textContent!==hint)$("objectiveText").textContent=hint;

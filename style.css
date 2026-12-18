@@ -36,4 +36,8 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:8/5;background:#18222a}
 .lives{font-size:20px;letter-spacing:5px;color:#ff7774;margin:0 0 4px}
 .lives-card p{font-size:11px}
 .credit{text-align:center;color:#637782;font:10px 'DM Mono',monospace;margin:18px 0 0}
+.stat progress{display:block;width:100%;height:4px;margin-top:6px;appearance:none;border:0;border-radius:4px;overflow:hidden;background:#2c3b44;accent-color:var(--teal)}
+.stat progress::-webkit-progress-bar{background:#2c3b44}
+.stat progress::-webkit-progress-value{background:var(--teal)}
+.stat progress::-moz-progress-bar{background:var(--teal)}
 @media(max-width:720px){body{padding:15px 9px}.topbar{align-items:flex-start;flex-direction:column}.top-actions{width:100%}.stat{flex:1}.bottom-grid{grid-template-columns:1fr}.hint{width:100%;line-height:1.8}.game-card{padding:7px}.overlay-panel{padding:22px 18px}.overlay-panel h2{font-size:24px}}

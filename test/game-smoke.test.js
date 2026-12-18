@@ -99,6 +99,8 @@ test("game boots, starts, pauses, resumes, and renders without browser APIs", ()
 
   get("overlayBtn").click();
   assert.equal(get("levelLabel").textContent, "01 / 05");
+  assert.equal(get("glyphProgress").max, 3);
+  assert.equal(get("glyphProgress").value, 0);
   assert.match(get("objectiveText").textContent, /^Tutorial:/);
   assert.equal(get("livesLabel")["aria-label"], "3 lives remaining");
   assert.equal(get("gameCanvas").focused, true);
