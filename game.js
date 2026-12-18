@@ -142,7 +142,29 @@
   function draw() {
     ctx.clearRect(0,0,W,H);
     ctx.drawImage(staticCanvas,0,0,W,H);
-    winds.forEach(w=>{ctx.fillStyle="#c5a66a18";ctx.fillRect(w.x,w.y,w.w,w.h);ctx.strokeStyle="#d9bd7a66";ctx.setLineDash([7,7]);ctx.strokeRect(w.x,w.y,w.w,w.h);ctx.setLineDash([]);for(let i=0;i<3;i++){const yy=w.y+20+i*25+Math.sin(w.phase+i)*6;ctx.strokeStyle="#e7c98a66";ctx.beginPath();ctx.moveTo(w.x+12,yy);ctx.quadraticCurveTo(w.x+w.w/2,yy-10,w.x+w.w-12,yy);ctx.stroke();}});
+    winds.forEach(w=>{
+      ctx.save();
+      ctx.globalAlpha=Core.windWarningAlpha(w.phase);
+      ctx.fillStyle="#c5a66a18";
+      ctx.fillRect(w.x,w.y,w.w,w.h);
+      ctx.strokeStyle="#d9bd7a";
+      ctx.setLineDash([7,7]);
+      ctx.strokeRect(w.x,w.y,w.w,w.h);
+      ctx.setLineDash([]);
+      for(let i=0;i<3;i++){
+        const yy=w.y+20+i*25+Math.sin(w.phase+i)*6;
+        ctx.strokeStyle="#e7c98a";
+        ctx.beginPath();
+        ctx.moveTo(w.x+12,yy);
+        ctx.quadraticCurveTo(w.x+w.w/2,yy-10,w.x+w.w-12,yy);
+        ctx.stroke();
+      }
+      ctx.fillStyle="#f1d89a";
+      ctx.font="bold 9px monospace";
+      ctx.textAlign="center";
+      ctx.fillText(w.dir>0?"GUST  →":"←  GUST",w.x+w.w/2,w.y+w.h-8);
+      ctx.restore();
+    });
     // exit
     ctx.save();ctx.translate(exit.x,exit.y);ctx.strokeStyle=glyphs===glyphItems.length?"#63d7c5":"#6a7a7f";ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,22+Math.sin(performance.now()/220)*2,0,Math.PI*2);ctx.stroke();ctx.fillStyle=glyphs===glyphItems.length?"#63d7c533":"#65747a22";ctx.beginPath();ctx.arc(0,0,16,0,Math.PI*2);ctx.fill();ctx.fillStyle="#eaf4f0";ctx.font="bold 10px monospace";ctx.textAlign="center";ctx.fillText("EXIT",0,4);ctx.restore();
     gates.forEach(g=>{

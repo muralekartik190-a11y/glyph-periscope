@@ -46,6 +46,10 @@
     return angle + Math.sign(difference) * step;
   }
 
+  function windWarningAlpha(phase) {
+    return 0.4 + 0.25 * (0.5 + 0.5 * Math.sin(phase * 2));
+  }
+
   function circlesOverlap(ax, ay, ar, bx, by, br) {
     return (ax - bx) ** 2 + (ay - by) ** 2 <= (ar + br) ** 2;
   }
@@ -89,5 +93,5 @@
     return clamp((now - previous) / 1000, 0, maximum);
   }
 
-  return { clamp, circleRect, canCloseGate, windForceAt, patrolStep, gateRotationStep, circlesOverlap, nearestByCenter, normalizeVector, pointerToCanvas, canvasBackingSize, frameDeltaSeconds };
+  return { clamp, circleRect, canCloseGate, windForceAt, patrolStep, gateRotationStep, windWarningAlpha, circlesOverlap, nearestByCenter, normalizeVector, pointerToCanvas, canvasBackingSize, frameDeltaSeconds };
 });

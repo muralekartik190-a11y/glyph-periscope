@@ -37,6 +37,12 @@ test("prism stalk rotation approaches both endpoints without overshoot", () => {
   assert.equal(core.gateRotationStep(0.1, false, 1), 0);
 });
 
+test("wind warning pulse remains visible and bounded", () => {
+  const samples = [0, Math.PI / 4, Math.PI / 2, Math.PI].map(core.windWarningAlpha);
+  assert.ok(samples.every(alpha => alpha >= 0.4 && alpha <= 0.65));
+  assert.ok(new Set(samples).size > 1);
+});
+
 test("circle collision and vector normalization handle overlap and zero direction", () => {
   assert.equal(core.circlesOverlap(0, 0, 4, 8, 0, 4), true);
   assert.equal(core.circlesOverlap(0, 0, 4, 8.01, 0, 4), false);
