@@ -4,7 +4,17 @@
   const ctx = canvas.getContext("2d");
   const Core = window.GlyphPeriscopeCore;
   const $ = (id) => document.getElementById(id);
-  const W = canvas.width, H = canvas.height, TILE = 48;
+  const W = 960, H = 600, TILE = 48;
+  function resizeCanvas() {
+    const size = Core.canvasBackingSize(W, H, window.devicePixelRatio || 1);
+    if (canvas.width !== size.width || canvas.height !== size.height) {
+      canvas.width = size.width;
+      canvas.height = size.height;
+    }
+    ctx.setTransform(size.ratio, 0, 0, size.ratio, 0, 0);
+  }
+  resizeCanvas();
+  window.addEventListener("resize", resizeCanvas);
   const keys = {};
   let levelIndex = 0, score = 0, lives = 3, glyphs = 0;
   let player, sentries, glyphItems, gates, winds, exit, walls, running = false, paused = false;

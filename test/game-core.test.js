@@ -23,3 +23,9 @@ test("pointer coordinates map through a scaled canvas rectangle", () => {
   assert.deepEqual(core.pointerToCanvas(260, 160, rect, 960, 600), { x: 480, y: 300 });
   assert.equal(core.pointerToCanvas(20, 10, { ...rect, width: 0 }, 960, 600), null);
 });
+
+test("canvas backing resolution follows a capped device pixel ratio", () => {
+  assert.deepEqual(core.canvasBackingSize(960, 600, 2), { width: 1920, height: 1200, ratio: 2 });
+  assert.deepEqual(core.canvasBackingSize(960, 600, 8), { width: 2880, height: 1800, ratio: 3 });
+  assert.deepEqual(core.canvasBackingSize(960, 600, NaN), { width: 960, height: 600, ratio: 1 });
+});

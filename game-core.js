@@ -32,5 +32,12 @@
     };
   }
 
-  return { clamp, circleRect, circlesOverlap, normalizeVector, pointerToCanvas };
+  function canvasBackingSize(width, height, devicePixelRatio) {
+    const ratio = Number.isFinite(devicePixelRatio)
+      ? clamp(devicePixelRatio, 1, 3)
+      : 1;
+    return { width: Math.round(width * ratio), height: Math.round(height * ratio), ratio };
+  }
+
+  return { clamp, circleRect, circlesOverlap, normalizeVector, pointerToCanvas, canvasBackingSize };
 });
