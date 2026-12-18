@@ -90,6 +90,7 @@ test("game boots, starts, pauses, resumes, and renders without browser APIs", ()
 
   get("overlayBtn").click();
   assert.equal(get("levelLabel").textContent, "01 / 05");
+  assert.match(get("objectiveText").textContent, /^Tutorial:/);
   assert.equal(get("overlay").classList.contains("hidden"), true);
 
   game.frames.shift()(16);
