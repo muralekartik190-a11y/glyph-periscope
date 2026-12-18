@@ -13,7 +13,7 @@
   const keys = {};
   let levelIndex = 0, score = 0, lives = 3, glyphs = 0;
   let player, sentries, glyphItems, gates, winds, exit, walls, gameState = State.TITLE;
-  let lastTime = 0, accumulator = 0, invulnerable = 0, particles = [], messageTimer = 0;
+  let lastTime = 0, accumulator = 0, simulationTime = 0, invulnerable = 0, particles = [], messageTimer = 0;
   const FIXED_STEP = 1 / 60;
   function resizeCanvas() {
     const size = Core.canvasBackingSize(W, H, window.devicePixelRatio || 1);
@@ -48,7 +48,7 @@
     sentries=d.sentries.map(([x,y,dx,dy,min,max])=>({x,y,dx,dy,min,max,speed:75+index*8,phase:Math.random()*6}));
     glyphItems=d.glyphs.map(([x,y])=>({x,y,taken:false,phase:Math.random()*6}));
     winds=d.winds.map(w=>({...w,phase:Math.random()*5}));
-    particles=[]; invulnerable=1.2; gameState=State.PLAYING;
+    particles=[]; simulationTime=0; invulnerable=1.2; gameState=State.PLAYING;
     $("levelLabel").textContent=String(index+1).padStart(2,"0")+" / 05";
     $("glyphLabel").textContent="0 / "+glyphItems.length;
     $("levelName").textContent="Level "+(index+1)+" — "+d.name;
@@ -106,6 +106,7 @@
   }
   function update(dt){
     if(gameState!==State.PLAYING)return;
+    simulationTime+=dt;
     invulnerable=Math.max(0,invulnerable-dt);messageTimer=Math.max(0,messageTimer-dt);
     movePlayer(dt);
     sentries.forEach(s=>{
@@ -166,7 +167,7 @@
       ctx.restore();
     });
     // exit
-    ctx.save();ctx.translate(exit.x,exit.y);ctx.strokeStyle=glyphs===glyphItems.length?"#63d7c5":"#6a7a7f";ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,22+Math.sin(performance.now()/220)*2,0,Math.PI*2);ctx.stroke();ctx.fillStyle=glyphs===glyphItems.length?"#63d7c533":"#65747a22";ctx.beginPath();ctx.arc(0,0,16,0,Math.PI*2);ctx.fill();ctx.fillStyle="#eaf4f0";ctx.font="bold 10px monospace";ctx.textAlign="center";ctx.fillText("EXIT",0,4);ctx.restore();
+    ctx.save();ctx.translate(exit.x,exit.y);ctx.strokeStyle=glyphs===glyphItems.length?"#63d7c5":"#6a7a7f";ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,22+Math.sin(simulationTime*1000/220)*2,0,Math.PI*2);ctx.stroke();ctx.fillStyle=glyphs===glyphItems.length?"#63d7c533":"#65747a22";ctx.beginPath();ctx.arc(0,0,16,0,Math.PI*2);ctx.fill();ctx.fillStyle="#eaf4f0";ctx.font="bold 10px monospace";ctx.textAlign="center";ctx.fillText("EXIT",0,4);ctx.restore();
     gates.forEach(g=>{
       const progress=g.angle/(Math.PI/2);
       const scale=Math.max(0.06,1-progress);
@@ -199,7 +200,7 @@
     glyphItems.forEach(g=>{if(g.taken)return;const r=10+Math.sin(g.phase)*2;ctx.save();ctx.translate(g.x,g.y);ctx.rotate(Math.PI/4);ctx.shadowBlur=20;ctx.shadowColor="#63d7c5";ctx.fillStyle="#63d7c5";ctx.fillRect(-r/2,-r/2,r,r);ctx.restore();});
     sentries.forEach(s=>{ctx.save();ctx.translate(s.x,s.y);ctx.shadowBlur=18;ctx.shadowColor="#ff6666";ctx.fillStyle="#e95d5d";ctx.beginPath();ctx.arc(0,0,13,0,Math.PI*2);ctx.fill();ctx.fillStyle="#351d22";ctx.beginPath();ctx.arc(-4,-2,2,0,Math.PI*2);ctx.arc(4,-2,2,0,Math.PI*2);ctx.fill();ctx.restore();});
     // Player
-    ctx.save();ctx.translate(player.x,player.y);if(invulnerable>0&&Math.floor(performance.now()/90)%2===0)ctx.globalAlpha=.35;ctx.shadowBlur=22;ctx.shadowColor="#e6b65c";ctx.fillStyle="#f1c66f";ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(13,12);ctx.lineTo(0,7);ctx.lineTo(-13,12);ctx.closePath();ctx.fill();ctx.strokeStyle="#fff0c3";ctx.lineWidth=2;ctx.stroke();ctx.restore();
+    ctx.save();ctx.translate(player.x,player.y);if(invulnerable>0&&Math.floor(simulationTime/.09)%2===0)ctx.globalAlpha=.35;ctx.shadowBlur=22;ctx.shadowColor="#e6b65c";ctx.fillStyle="#f1c66f";ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(13,12);ctx.lineTo(0,7);ctx.lineTo(-13,12);ctx.closePath();ctx.fill();ctx.strokeStyle="#fff0c3";ctx.lineWidth=2;ctx.stroke();ctx.restore();
     particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,4,4);ctx.globalAlpha=1;});
     // level marker
     ctx.fillStyle="#e6c88a";ctx.font="12px monospace";ctx.textAlign="left";ctx.fillText("COURT 0"+(levelIndex+1),22,28);

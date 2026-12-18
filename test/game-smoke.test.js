@@ -82,7 +82,6 @@ function bootGame(devicePixelRatio = 1) {
     document,
     window,
     Math,
-    performance: { now: () => 0 },
     requestAnimationFrame: callback => frames.push(callback)
   };
   window.GlyphPeriscopeCore = core;
