@@ -161,8 +161,22 @@
       $("pauseBtn").textContent="Pause";
     }
   });
-  window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();keys[e.key]=true;keys[k]=true;if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();if(k==="e"&&!e.repeat&&gameState===State.PLAYING)rotateGate();if(k==="p"&&!e.repeat&&(gameState===State.PLAYING||gameState===State.PAUSED))$("pauseBtn").click();});
+  function clearKeys() {
+    Object.keys(keys).forEach(key=>{keys[key]=false;});
+  }
+  window.addEventListener("keydown",e=>{
+    const target=e.target;
+    if(target&&/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))return;
+    const k=e.key.toLowerCase();
+    keys[e.key]=true;keys[k]=true;
+    const movementKey=["arrowup","arrowdown","arrowleft","arrowright","w","a","s","d"].includes(k);
+    if(movementKey&&gameState===State.PLAYING)e.preventDefault();
+    if(k==="e"&&!e.repeat&&gameState===State.PLAYING)rotateGate();
+    if(k==="p"&&!e.repeat&&(gameState===State.PLAYING||gameState===State.PAUSED))$("pauseBtn").click();
+  });
   window.addEventListener("keyup",e=>{keys[e.key]=false;keys[e.key.toLowerCase()]=false;});
+  window.addEventListener("blur",clearKeys);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)clearKeys();});
   // Click a nearby gate to rotate it too (useful for mouse users).
   canvas.addEventListener("click",e=>{if(gameState!==State.PLAYING)return;const r=canvas.getBoundingClientRect();const point=Core.pointerToCanvas(e.clientX,e.clientY,r,W,H);if(!point)return;gates.forEach(g=>{if(point.x>=g.x-20&&point.x<=g.x+g.w+20&&point.y>=g.y-20&&point.y<=g.y+g.h+20){g.open=!g.open;burst(g.x+g.w/2,g.y+g.h/2,"#e6b65c",12);}});});
   loadLevel(0);gameState=State.TITLE;
