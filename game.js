@@ -67,7 +67,9 @@
     const direction=Core.normalizeVector(dx,dy);dx=direction.x*player.speed*dt;dy=direction.y*player.speed*dt;
     if(!blocked(player.x+dx,player.y,player.r))player.x+=dx;
     if(!blocked(player.x,player.y+dy,player.r))player.y+=dy;
-    winds.forEach(w=>{if(player.x>w.x&&player.x<w.x+w.w&&player.y>w.y&&player.y<w.y+w.h)player.x+=w.dir*105*dt;});
+    const windForce=Core.windForceAt(winds,player.x,player.y);
+    const windX=player.x+windForce.x*dt;
+    if(!blocked(windX,player.y,player.r))player.x=windX;
   }
   function toggleGate(gate) {
     if(gate.open&&!Core.canCloseGate(player,gate)){

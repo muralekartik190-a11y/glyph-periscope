@@ -17,6 +17,14 @@ test("a gate cannot close across the player's collision circle", () => {
   assert.equal(core.canCloseGate({ x: 4, y: 20, r: 5 }, gate), true);
 });
 
+test("wind force is localized, gusts over time, and combines overlapping zones", () => {
+  const winds = [{ x: 0, y: 0, w: 20, h: 20, dir: 1, phase: Math.PI / 2 }];
+  assert.equal(core.windForceAt(winds, 10, 10).x, 105);
+  assert.equal(core.windForceAt(winds, 21, 10).x, 0);
+  assert.equal(core.windForceAt([...winds, { ...winds[0], dir: -1 }], 10, 10).x, 0);
+  assert.ok(core.windForceAt([{ ...winds[0], phase: -Math.PI / 2 }], 10, 10).x < 105);
+});
+
 test("circle collision and vector normalization handle overlap and zero direction", () => {
   assert.equal(core.circlesOverlap(0, 0, 4, 8, 0, 4), true);
   assert.equal(core.circlesOverlap(0, 0, 4, 8.01, 0, 4), false);

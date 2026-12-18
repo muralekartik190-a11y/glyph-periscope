@@ -19,6 +19,16 @@
     return !circleRect(player.x, player.y, player.r, gate);
   }
 
+  function windForceAt(winds, x, y) {
+    let forceX = 0;
+    for (const wind of winds) {
+      if (x <= wind.x || x >= wind.x + wind.w || y <= wind.y || y >= wind.y + wind.h) continue;
+      const gust = 0.7 + 0.3 * (0.5 + 0.5 * Math.sin(wind.phase));
+      forceX += wind.dir * (wind.strength || 105) * gust;
+    }
+    return { x: forceX, y: 0 };
+  }
+
   function circlesOverlap(ax, ay, ar, bx, by, br) {
     return (ax - bx) ** 2 + (ay - by) ** 2 <= (ar + br) ** 2;
   }
@@ -62,5 +72,5 @@
     return clamp((now - previous) / 1000, 0, maximum);
   }
 
-  return { clamp, circleRect, canCloseGate, circlesOverlap, nearestByCenter, normalizeVector, pointerToCanvas, canvasBackingSize, frameDeltaSeconds };
+  return { clamp, circleRect, canCloseGate, windForceAt, circlesOverlap, nearestByCenter, normalizeVector, pointerToCanvas, canvasBackingSize, frameDeltaSeconds };
 });
