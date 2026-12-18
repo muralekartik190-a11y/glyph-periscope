@@ -35,6 +35,7 @@ test("all five level layouts keep their entities in bounds and goals reachable",
   assert.equal(levels.length, 5);
   for (const [index, level] of levels.entries()) {
     assert.ok(level.name, "level " + (index + 1) + " has a name");
+    assert.ok(level.subtitle, level.name + " has a stage hint");
     assert.ok(level.glyphs.length > 0, level.name + " has glyphs");
     assert.ok(isReachable(level, level.exit), level.name + " exit is reachable with gates open");
     for (const glyph of level.glyphs) {

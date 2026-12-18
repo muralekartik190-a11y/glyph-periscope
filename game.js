@@ -47,7 +47,7 @@
     $("levelName").textContent="Level "+(index+1)+" — "+d.name;
     $("objectiveText").textContent=index===0
       ?"Tutorial: move with WASD / arrows, then collect every glyph."
-      :"Objective: collect all glyphs and reach the exit.";
+      :d.subtitle+". Collect all glyphs and reach the exit.";
     $("pauseBtn").textContent="Pause";
     $("overlay").classList.add("hidden");
     canvas.focus();
