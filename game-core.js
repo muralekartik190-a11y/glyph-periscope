@@ -39,6 +39,13 @@
     return { position: max - (phase - range), direction: -1 };
   }
 
+  function gateRotationStep(angle, open, dt) {
+    const target = open ? Math.PI / 2 : 0;
+    const difference = target - angle;
+    const step = Math.min(Math.abs(difference), Math.max(0, dt) * 5);
+    return angle + Math.sign(difference) * step;
+  }
+
   function circlesOverlap(ax, ay, ar, bx, by, br) {
     return (ax - bx) ** 2 + (ay - by) ** 2 <= (ar + br) ** 2;
   }
@@ -82,5 +89,5 @@
     return clamp((now - previous) / 1000, 0, maximum);
   }
 
-  return { clamp, circleRect, canCloseGate, windForceAt, patrolStep, circlesOverlap, nearestByCenter, normalizeVector, pointerToCanvas, canvasBackingSize, frameDeltaSeconds };
+  return { clamp, circleRect, canCloseGate, windForceAt, patrolStep, gateRotationStep, circlesOverlap, nearestByCenter, normalizeVector, pointerToCanvas, canvasBackingSize, frameDeltaSeconds };
 });

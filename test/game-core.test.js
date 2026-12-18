@@ -30,6 +30,13 @@ test("patrol motion reflects overshoot without losing travel distance", () => {
   assert.deepEqual(core.patrolStep(2, -1, 10, 0, 10, 0.5), { position: 3, direction: 1 });
 });
 
+test("prism stalk rotation approaches both endpoints without overshoot", () => {
+  assert.ok(core.gateRotationStep(0, true, 0.1) > 0);
+  assert.equal(core.gateRotationStep(1.5, true, 1), Math.PI / 2);
+  assert.ok(core.gateRotationStep(Math.PI / 2, false, 0.1) < Math.PI / 2);
+  assert.equal(core.gateRotationStep(0.1, false, 1), 0);
+});
+
 test("circle collision and vector normalization handle overlap and zero direction", () => {
   assert.equal(core.circlesOverlap(0, 0, 4, 8, 0, 4), true);
   assert.equal(core.circlesOverlap(0, 0, 4, 8.01, 0, 4), false);

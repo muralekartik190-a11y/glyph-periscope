@@ -43,7 +43,7 @@
     player={x:d.player[0],y:d.player[1],r:14,speed:205};
     exit={x:d.exit[0],y:d.exit[1],r:20};
     walls=d.walls.map(([x,y])=>({x:x*TILE,y:y*TILE,w:TILE,h:TILE}));
-    gates=d.gates.map(g=>({...g,w:g.vertical?18:68,h:g.vertical?68:18,angle:0}));
+    gates=d.gates.map(g=>({...g,w:g.vertical?18:68,h:g.vertical?68:18,angle:g.open?Math.PI/2:0}));
     renderStaticLayer();
     sentries=d.sentries.map(([x,y,dx,dy,min,max])=>({x,y,dx,dy,min,max,speed:75+index*8,phase:Math.random()*6}));
     glyphItems=d.glyphs.map(([x,y])=>({x,y,taken:false,phase:Math.random()*6}));
@@ -120,6 +120,7 @@
       if($("objectiveText").textContent!==hint)$("objectiveText").textContent=hint;
     }
     winds.forEach(w=>w.phase+=dt*2);
+    gates.forEach(g=>g.angle=Core.gateRotationStep(g.angle,g.open,dt));
     particles=particles.filter(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.97;p.vy*=.97;p.life-=dt;return p.life>0;});
     if(glyphs===glyphItems.length&&Math.hypot(player.x-exit.x,player.y-exit.y)<player.r+exit.r){
       score+=250;updateHUD();
@@ -144,7 +145,35 @@
     winds.forEach(w=>{ctx.fillStyle="#c5a66a18";ctx.fillRect(w.x,w.y,w.w,w.h);ctx.strokeStyle="#d9bd7a66";ctx.setLineDash([7,7]);ctx.strokeRect(w.x,w.y,w.w,w.h);ctx.setLineDash([]);for(let i=0;i<3;i++){const yy=w.y+20+i*25+Math.sin(w.phase+i)*6;ctx.strokeStyle="#e7c98a66";ctx.beginPath();ctx.moveTo(w.x+12,yy);ctx.quadraticCurveTo(w.x+w.w/2,yy-10,w.x+w.w-12,yy);ctx.stroke();}});
     // exit
     ctx.save();ctx.translate(exit.x,exit.y);ctx.strokeStyle=glyphs===glyphItems.length?"#63d7c5":"#6a7a7f";ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,22+Math.sin(performance.now()/220)*2,0,Math.PI*2);ctx.stroke();ctx.fillStyle=glyphs===glyphItems.length?"#63d7c533":"#65747a22";ctx.beginPath();ctx.arc(0,0,16,0,Math.PI*2);ctx.fill();ctx.fillStyle="#eaf4f0";ctx.font="bold 10px monospace";ctx.textAlign="center";ctx.fillText("EXIT",0,4);ctx.restore();
-    gates.forEach(g=>{ctx.fillStyle=g.open?"#3b897e":"#b5793c";ctx.fillRect(g.x,g.y,g.w,g.h);ctx.strokeStyle=g.open?"#81e0ce":"#f0c06a";ctx.lineWidth=3;ctx.strokeRect(g.x+2,g.y+2,g.w-4,g.h-4);ctx.fillStyle="#14242b";ctx.font="bold 10px monospace";ctx.textAlign="center";ctx.fillText(g.open?"OPEN":"PRISM",g.x+g.w/2,g.y+g.h/2+4);});
+    gates.forEach(g=>{
+      const progress=g.angle/(Math.PI/2);
+      const scale=Math.max(0.06,1-progress);
+      const centerX=g.x+g.w/2,centerY=g.y+g.h/2;
+      ctx.save();
+      ctx.translate(centerX,centerY);
+      ctx.scale(g.vertical?1:scale,g.vertical?scale:1);
+      ctx.globalAlpha=1-progress;
+      ctx.fillStyle=g.open?"#3b897e":"#b5793c";
+      ctx.fillRect(-g.w/2,-g.h/2,g.w,g.h);
+      ctx.strokeStyle=g.open?"#81e0ce":"#f0c06a";
+      ctx.lineWidth=3;
+      ctx.strokeRect(-g.w/2+2,-g.h/2+2,g.w-4,g.h-4);
+      if(progress<0.7){
+        ctx.fillStyle="#14242b";
+        ctx.font="bold 10px monospace";
+        ctx.textAlign="center";
+        ctx.fillText(g.open?"OPEN":"PRISM",0,4);
+      }
+      ctx.restore();
+      ctx.save();
+      ctx.translate(centerX,centerY);
+      ctx.rotate(g.angle);
+      ctx.fillStyle="#f0c06a";
+      ctx.beginPath();
+      ctx.moveTo(0,-7);ctx.lineTo(7,0);ctx.lineTo(0,7);ctx.lineTo(-7,0);ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    });
     glyphItems.forEach(g=>{if(g.taken)return;const r=10+Math.sin(g.phase)*2;ctx.save();ctx.translate(g.x,g.y);ctx.rotate(Math.PI/4);ctx.shadowBlur=20;ctx.shadowColor="#63d7c5";ctx.fillStyle="#63d7c5";ctx.fillRect(-r/2,-r/2,r,r);ctx.restore();});
     sentries.forEach(s=>{ctx.save();ctx.translate(s.x,s.y);ctx.shadowBlur=18;ctx.shadowColor="#ff6666";ctx.fillStyle="#e95d5d";ctx.beginPath();ctx.arc(0,0,13,0,Math.PI*2);ctx.fill();ctx.fillStyle="#351d22";ctx.beginPath();ctx.arc(-4,-2,2,0,Math.PI*2);ctx.arc(4,-2,2,0,Math.PI*2);ctx.fill();ctx.restore();});
     // Player
