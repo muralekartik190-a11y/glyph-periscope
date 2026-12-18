@@ -45,6 +45,12 @@ function bootGame(devicePixelRatio = 1) {
       for (const callback of this.listeners.click || []) callback({});
       if (this.onclick) this.onclick();
     }
+    focus() {
+      this.focused = true;
+    }
+    setAttribute(name, value) {
+      this[name] = value;
+    }
     getContext() {
       return makeContext();
     }
@@ -93,6 +99,8 @@ test("game boots, starts, pauses, resumes, and renders without browser APIs", ()
   get("overlayBtn").click();
   assert.equal(get("levelLabel").textContent, "01 / 05");
   assert.match(get("objectiveText").textContent, /^Tutorial:/);
+  assert.equal(get("livesLabel")["aria-label"], "3 lives remaining");
+  assert.equal(get("gameCanvas").focused, true);
   assert.equal(get("overlay").classList.contains("hidden"), true);
 
   game.frames.shift()(16);

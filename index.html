@@ -14,16 +14,16 @@
         <h1>G1731: <span>Glyph Periscope</span></h1>
       </div>
       <div class="top-actions">
-        <div class="stat"><small>LEVEL</small><strong id="levelLabel">01 / 05</strong></div>
-        <div class="stat"><small>GLYPHS</small><strong id="glyphLabel">0 / 3</strong></div>
-        <div class="stat"><small>SCORE</small><strong id="scoreLabel">0000</strong></div>
+        <div class="stat"><small>LEVEL</small><strong id="levelLabel" aria-live="polite" aria-atomic="true">01 / 05</strong></div>
+        <div class="stat"><small>GLYPHS</small><strong id="glyphLabel" aria-live="polite" aria-atomic="true">0 / 3</strong></div>
+        <div class="stat"><small>SCORE</small><strong id="scoreLabel" aria-live="polite" aria-atomic="true">0000</strong></div>
         <button id="pauseBtn" class="small-btn">Pause</button>
       </div>
     </header>
 
     <section class="game-card">
       <div class="canvas-wrap">
-        <canvas id="gameCanvas" width="960" height="600" aria-label="Glyph Periscope game area"></canvas>
+        <canvas id="gameCanvas" width="960" height="600" tabindex="0" aria-label="Glyph Periscope game area" aria-describedby="controlsHint"></canvas>
         <div id="overlay" class="overlay">
           <div class="overlay-panel">
             <p class="eyebrow" id="overlayEyebrow">MISSION BRIEFING</p>
@@ -34,8 +34,8 @@
         </div>
       </div>
       <footer class="hud">
-        <div class="objective"><span class="pulse"></span><span id="objectiveText">Objective: collect 3 glyphs and reach the exit.</span></div>
-        <div class="hint">Move: <b>WASD / Arrows</b> &nbsp; Rotate nearby prism: <b>E</b> &nbsp; Pause: <b>P</b></div>
+        <div class="objective" role="status" aria-live="polite" aria-atomic="true"><span class="pulse"></span><span id="objectiveText">Objective: collect 3 glyphs and reach the exit.</span></div>
+        <div class="hint" id="controlsHint">Move: <b>WASD / Arrows</b> &nbsp; Rotate nearby prism: <b>E</b> &nbsp; Pause: <b>P</b></div>
       </footer>
     </section>
 
@@ -50,7 +50,7 @@
       </article>
       <article class="info-card lives-card">
         <h3>EXPLORER INTEGRITY</h3>
-        <div id="livesLabel" class="lives">♥ ♥ ♥</div>
+        <div id="livesLabel" class="lives" role="status" aria-live="polite">♥ ♥ ♥</div>
         <p id="levelName">Level 1 — First Etching</p>
       </article>
     </section>

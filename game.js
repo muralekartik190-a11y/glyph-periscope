@@ -57,11 +57,13 @@
       :"Objective: collect all glyphs and reach the exit.";
     $("pauseBtn").textContent="Pause";
     $("overlay").classList.add("hidden");
+    canvas.focus();
     updateHUD();
   }
   function updateHUD(){
     $("scoreLabel").textContent=String(score).padStart(4,"0");
     $("livesLabel").textContent="♥ ".repeat(lives).trim()+(lives<3?" ♡ ".repeat(3-lives):"");
+    $("livesLabel").setAttribute("aria-label",lives+" lives remaining");
   }
   function rectsOverlap(a,b){return a.x < b.x+b.w && a.x+a.w>b.x && a.y<b.y+b.h && a.y+a.h>b.y;}
   function solidRects(){return walls.concat(gates.filter(g=>!g.open));}
@@ -167,7 +169,7 @@
     draw();
     requestAnimationFrame(loop);
   }
-  function showOverlay(eyebrow,title,text,button,action){$("overlayEyebrow").textContent=eyebrow;$("overlayTitle").textContent=title;$("overlayText").textContent=text;$("overlayBtn").textContent=button;$("overlayBtn").onclick=action;$("overlay").classList.remove("hidden");}
+  function showOverlay(eyebrow,title,text,button,action){$("overlayEyebrow").textContent=eyebrow;$("overlayTitle").textContent=title;$("overlayText").textContent=text;$("overlayBtn").textContent=button;$("overlayBtn").onclick=action;$("overlay").classList.remove("hidden");$("overlayBtn").focus();}
   function endGame(won){
     gameState=won?State.WON:State.LOST;
     showOverlay(won?"MISSION COMPLETE":"MISSION FAILED",won?"The Monolith Is Restored!":"Explorer Down",won?"You cleared all five courts and mastered the Glyph Periscope. Final score: "+score:"You ran out of integrity. Final score: "+score,won?"Play Again":"Try Again",()=>{score=0;lives=3;loadLevel(0);});
@@ -181,11 +183,13 @@
         $("overlay").classList.add("hidden");
         gameState=State.PLAYING;
         $("pauseBtn").textContent="Pause";
+        canvas.focus();
       });
     }else if(gameState===State.PAUSED){
       $("overlay").classList.add("hidden");
       gameState=State.PLAYING;
       $("pauseBtn").textContent="Pause";
+      canvas.focus();
     }
   });
   function clearKeys() {
