@@ -39,5 +39,10 @@
     return { width: Math.round(width * ratio), height: Math.round(height * ratio), ratio };
   }
 
-  return { clamp, circleRect, circlesOverlap, normalizeVector, pointerToCanvas, canvasBackingSize };
+  function frameDeltaSeconds(now, previous, maximum) {
+    if (!Number.isFinite(previous) || previous <= 0) return 0;
+    return clamp((now - previous) / 1000, 0, maximum);
+  }
+
+  return { clamp, circleRect, circlesOverlap, normalizeVector, pointerToCanvas, canvasBackingSize, frameDeltaSeconds };
 });

@@ -22,7 +22,8 @@
   const keys = {};
   let levelIndex = 0, score = 0, lives = 3, glyphs = 0;
   let player, sentries, glyphItems, gates, winds, exit, walls, running = false, paused = false;
-  let lastTime = 0, invulnerable = 0, particles = [], messageTimer = 0;
+  let lastTime = 0, accumulator = 0, invulnerable = 0, particles = [], messageTimer = 0;
+  const FIXED_STEP = 1 / 60;
   const levelData = [
     {name:"First Etching", subtitle:"Learn the prism paths", player:[72,528], exit:[888,72], glyphs:[[240,528],[480,288],[816,144]], walls:[[3,2],[3,3],[3,4],[7,1],[7,2],[7,3],[11,8],[11,9]], gates:[{x:384,y:240,vertical:true,open:false},{x:624,y:432,vertical:false,open:true}], sentries:[[432,144,1,0,90,432],[720,336,0,1,300,480]], winds:[]},
     {name:"Patrol Watch",subtitle:"Read the sentry routes",player:[72,528],exit:[888,72],glyphs:[[192,144],[480,528],[816,384]],walls:[[4,1],[4,2],[4,3],[4,4],[8,7],[8,8],[8,9],[10,2],[10,3]],gates:[{x:288,y:336,vertical:false,open:false},{x:672,y:192,vertical:true,open:false}],sentries:[[288,144,1,0,160,432],[576,384,0,1,144,480],[768,240,1,0,96,240]],winds:[]},
@@ -122,7 +123,21 @@
     ctx.fillStyle="#e6c88a";ctx.font="12px monospace";ctx.textAlign="left";ctx.fillText("COURT 0"+(levelIndex+1),22,28);
     if(messageTimer>0){ctx.fillStyle="#fff";ctx.font="13px Manrope";ctx.textAlign="center";ctx.fillText("Find a glowing prism gate nearby",W/2,35);}
   }
-  function loop(t){const dt=Math.min((t-lastTime)/1000||0,.033);lastTime=t;update(dt);draw();requestAnimationFrame(loop);}
+  function loop(t) {
+    const dt = Core.frameDeltaSeconds(t, lastTime, 0.1);
+    lastTime = t;
+    if (!running || paused) {
+      accumulator = 0;
+    } else {
+      accumulator += dt;
+      while (accumulator >= FIXED_STEP) {
+        update(FIXED_STEP);
+        accumulator -= FIXED_STEP;
+      }
+    }
+    draw();
+    requestAnimationFrame(loop);
+  }
   function showOverlay(eyebrow,title,text,button,action){$("overlayEyebrow").textContent=eyebrow;$("overlayTitle").textContent=title;$("overlayText").textContent=text;$("overlayBtn").textContent=button;$("overlayBtn").onclick=action;$("overlay").classList.remove("hidden");}
   function endGame(won){
     running=false;paused=false;

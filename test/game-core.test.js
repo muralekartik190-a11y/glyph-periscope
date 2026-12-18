@@ -29,3 +29,10 @@ test("canvas backing resolution follows a capped device pixel ratio", () => {
   assert.deepEqual(core.canvasBackingSize(960, 600, 8), { width: 2880, height: 1800, ratio: 3 });
   assert.deepEqual(core.canvasBackingSize(960, 600, NaN), { width: 960, height: 600, ratio: 1 });
 });
+
+test("frame timing clamps long gaps and ignores the first or invalid timestamp", () => {
+  assert.equal(core.frameDeltaSeconds(1000, 0, 0.1), 0);
+  assert.equal(core.frameDeltaSeconds(50, 100, 0.1), 0);
+  assert.equal(core.frameDeltaSeconds(1400, 1000, 0.1), 0.1);
+  assert.equal(core.frameDeltaSeconds(1050, 1000, 0.1), 0.05);
+});
