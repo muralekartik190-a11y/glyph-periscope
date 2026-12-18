@@ -15,6 +15,10 @@
     return (cx - nearestX) ** 2 + (cy - nearestY) ** 2 <= radius ** 2;
   }
 
+  function canCloseGate(player, gate) {
+    return !circleRect(player.x, player.y, player.r, gate);
+  }
+
   function circlesOverlap(ax, ay, ar, bx, by, br) {
     return (ax - bx) ** 2 + (ay - by) ** 2 <= (ar + br) ** 2;
   }
@@ -58,5 +62,5 @@
     return clamp((now - previous) / 1000, 0, maximum);
   }
 
-  return { clamp, circleRect, circlesOverlap, nearestByCenter, normalizeVector, pointerToCanvas, canvasBackingSize, frameDeltaSeconds };
+  return { clamp, circleRect, canCloseGate, circlesOverlap, nearestByCenter, normalizeVector, pointerToCanvas, canvasBackingSize, frameDeltaSeconds };
 });

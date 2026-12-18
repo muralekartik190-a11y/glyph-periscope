@@ -70,6 +70,11 @@
     winds.forEach(w=>{if(player.x>w.x&&player.x<w.x+w.w&&player.y>w.y&&player.y<w.y+w.h)player.x+=w.dir*105*dt;});
   }
   function toggleGate(gate) {
+    if(gate.open&&!Core.canCloseGate(player,gate)){
+      $("objectiveText").textContent="Move clear of the prism before closing it.";
+      messageTimer=1.5;
+      return;
+    }
     gate.open=!gate.open;
     burst(gate.x+gate.w/2,gate.y+gate.h/2,"#e6b65c",12);
     score+=10;

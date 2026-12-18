@@ -11,6 +11,12 @@ test("circle-rectangle collision includes edge contact and rejects a separated c
   assert.equal(core.circleRect(2, 2, 1, rect), false);
 });
 
+test("a gate cannot close across the player's collision circle", () => {
+  const gate = { x: 10, y: 10, w: 20, h: 20 };
+  assert.equal(core.canCloseGate({ x: 5, y: 20, r: 5 }, gate), false);
+  assert.equal(core.canCloseGate({ x: 4, y: 20, r: 5 }, gate), true);
+});
+
 test("circle collision and vector normalization handle overlap and zero direction", () => {
   assert.equal(core.circlesOverlap(0, 0, 4, 8, 0, 4), true);
   assert.equal(core.circlesOverlap(0, 0, 4, 8.01, 0, 4), false);
