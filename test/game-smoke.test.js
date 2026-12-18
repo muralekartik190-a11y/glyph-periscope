@@ -6,6 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const core = require("../game-core.js");
+const levels = require("../game-levels.js");
 
 function makeContext() {
   const methods = new Proxy({}, {
@@ -85,6 +86,7 @@ function bootGame(devicePixelRatio = 1) {
     requestAnimationFrame: callback => frames.push(callback)
   };
   window.GlyphPeriscopeCore = core;
+  window.GlyphPeriscopeLevels = levels;
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", "game.js"), "utf8"), sandbox);
   return { document, elements, frames, windowListeners, documentListeners, offscreenCanvas };
 }
