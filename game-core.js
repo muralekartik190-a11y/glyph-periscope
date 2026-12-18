@@ -29,6 +29,16 @@
     return { x: forceX, y: 0 };
   }
 
+  function patrolStep(position, direction, speed, min, max, dt) {
+    const range = max - min;
+    if (range <= 0 || direction === 0 || dt <= 0) return { position, direction };
+    const offset = position - min;
+    let phase = direction < 0 ? 2 * range - offset : offset;
+    phase = (phase + speed * dt) % (2 * range);
+    if (phase <= range) return { position: min + phase, direction: 1 };
+    return { position: max - (phase - range), direction: -1 };
+  }
+
   function circlesOverlap(ax, ay, ar, bx, by, br) {
     return (ax - bx) ** 2 + (ay - by) ** 2 <= (ar + br) ** 2;
   }
@@ -72,5 +82,5 @@
     return clamp((now - previous) / 1000, 0, maximum);
   }
 
-  return { clamp, circleRect, canCloseGate, windForceAt, circlesOverlap, nearestByCenter, normalizeVector, pointerToCanvas, canvasBackingSize, frameDeltaSeconds };
+  return { clamp, circleRect, canCloseGate, windForceAt, patrolStep, circlesOverlap, nearestByCenter, normalizeVector, pointerToCanvas, canvasBackingSize, frameDeltaSeconds };
 });

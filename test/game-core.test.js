@@ -25,6 +25,11 @@ test("wind force is localized, gusts over time, and combines overlapping zones",
   assert.ok(core.windForceAt([{ ...winds[0], phase: -Math.PI / 2 }], 10, 10).x < 105);
 });
 
+test("patrol motion reflects overshoot without losing travel distance", () => {
+  assert.deepEqual(core.patrolStep(8, 1, 10, 0, 10, 1.5), { position: 3, direction: 1 });
+  assert.deepEqual(core.patrolStep(2, -1, 10, 0, 10, 0.5), { position: 3, direction: 1 });
+});
+
 test("circle collision and vector normalization handle overlap and zero direction", () => {
   assert.equal(core.circlesOverlap(0, 0, 4, 8, 0, 4), true);
   assert.equal(core.circlesOverlap(0, 0, 4, 8.01, 0, 4), false);

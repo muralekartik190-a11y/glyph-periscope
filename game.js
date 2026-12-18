@@ -100,7 +100,11 @@
     if(gameState!==State.PLAYING)return;
     invulnerable=Math.max(0,invulnerable-dt);messageTimer=Math.max(0,messageTimer-dt);
     movePlayer(dt);
-    sentries.forEach(s=>{s.x+=s.dx*s.speed*dt;s.y+=s.dy*s.speed*dt;if(s.x<s.min||s.x>s.max){s.dx*=-1;s.x=Core.clamp(s.x,s.min,s.max);}if(s.y<s.min||s.y>s.max){s.dy*=-1;s.y=Core.clamp(s.y,s.min,s.max);}if(Core.circlesOverlap(player.x,player.y,player.r,s.x,s.y,13))hurt();});
+    sentries.forEach(s=>{
+      if(s.dx){const step=Core.patrolStep(s.x,s.dx,s.speed,s.min,s.max,dt);s.x=step.position;s.dx=step.direction;}
+      if(s.dy){const step=Core.patrolStep(s.y,s.dy,s.speed,s.min,s.max,dt);s.y=step.position;s.dy=step.direction;}
+      if(Core.circlesOverlap(player.x,player.y,player.r,s.x,s.y,13))hurt();
+    });
     if(gameState!==State.PLAYING)return;
     glyphItems.forEach(g=>{g.phase+=dt*3;if(!g.taken&&Math.hypot(player.x-g.x,player.y-g.y)<player.r+13){g.taken=true;glyphs++;score+=100;burst(g.x,g.y,"#63d7c5",18);$("glyphLabel").textContent=glyphs+" / "+glyphItems.length;updateHUD();$("objectiveText").textContent="Glyph secured! "+(glyphItems.length-glyphs)+" remaining."; }});
     winds.forEach(w=>w.phase+=dt*2);
