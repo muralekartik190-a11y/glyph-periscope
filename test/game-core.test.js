@@ -1,0 +1,25 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const core = require("../game-core.js");
+
+test("circle-rectangle collision includes edge contact and rejects a separated circle", () => {
+  const rect = { x: 10, y: 10, w: 20, h: 20 };
+  assert.equal(core.circleRect(5, 20, 5, rect), true);
+  assert.equal(core.circleRect(4.99, 20, 5, rect), false);
+  assert.equal(core.circleRect(2, 2, 1, rect), false);
+});
+
+test("circle collision and vector normalization handle overlap and zero direction", () => {
+  assert.equal(core.circlesOverlap(0, 0, 4, 8, 0, 4), true);
+  assert.equal(core.circlesOverlap(0, 0, 4, 8.01, 0, 4), false);
+  assert.deepEqual(core.normalizeVector(3, 4), { x: 0.6, y: 0.8 });
+  assert.deepEqual(core.normalizeVector(0, 0), { x: 0, y: 0 });
+});
+
+test("pointer coordinates map through a scaled canvas rectangle", () => {
+  const rect = { left: 20, top: 10, width: 480, height: 300 };
+  assert.deepEqual(core.pointerToCanvas(260, 160, rect, 960, 600), { x: 480, y: 300 });
+  assert.equal(core.pointerToCanvas(20, 10, { ...rect, width: 0 }, 960, 600), null);
+});

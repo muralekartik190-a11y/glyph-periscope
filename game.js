@@ -2,6 +2,7 @@
   "use strict";
   const canvas = document.getElementById("gameCanvas");
   const ctx = canvas.getContext("2d");
+  const Core = window.GlyphPeriscopeCore;
   const $ = (id) => document.getElementById(id);
   const W = canvas.width, H = canvas.height, TILE = 48;
   const keys = {};
@@ -40,14 +41,13 @@
     $("livesLabel").textContent="♥ ".repeat(lives).trim()+(lives<3?" ♡ ".repeat(3-lives):"");
   }
   function rectsOverlap(a,b){return a.x < b.x+b.w && a.x+a.w>b.x && a.y<b.y+b.h && a.y+a.h>b.y;}
-  function circleRect(cx,cy,r,rect){const nx=Math.max(rect.x,Math.min(cx,rect.x+rect.w));const ny=Math.max(rect.y,Math.min(cy,rect.y+rect.h));return (cx-nx)**2+(cy-ny)**2<r*r;}
   function solidRects(){return walls.concat(gates.filter(g=>!g.open));}
-  function blocked(x,y,r){if(x-r<0||x+r>W||y-r<0||y+r>H)return true;return solidRects().some(o=>circleRect(x,y,r,o));}
+  function blocked(x,y,r){if(x-r<0||x+r>W||y-r<0||y+r>H)return true;return solidRects().some(o=>Core.circleRect(x,y,r,o));}
   function movePlayer(dt){
     let dx=0,dy=0;
     if(keys.ArrowLeft||keys.a)dx--;if(keys.ArrowRight||keys.d)dx++;
     if(keys.ArrowUp||keys.w)dy--;if(keys.ArrowDown||keys.s)dy++;
-    const len=Math.hypot(dx,dy)||1;dx=dx/len*player.speed*dt;dy=dy/len*player.speed*dt;
+    const direction=Core.normalizeVector(dx,dy);dx=direction.x*player.speed*dt;dy=direction.y*player.speed*dt;
     if(!blocked(player.x+dx,player.y,player.r))player.x+=dx;
     if(!blocked(player.x,player.y+dy,player.r))player.y+=dy;
     winds.forEach(w=>{if(player.x>w.x&&player.x<w.x+w.w&&player.y>w.y&&player.y<w.y+w.h)player.x+=w.dir*105*dt;});
@@ -70,7 +70,7 @@
     if(!running||paused)return;
     invulnerable=Math.max(0,invulnerable-dt);messageTimer=Math.max(0,messageTimer-dt);
     movePlayer(dt);
-    sentries.forEach(s=>{s.x+=s.dx*s.speed*dt;s.y+=s.dy*s.speed*dt;if(s.x<s.min||s.x>s.max){s.dx*=-1;s.x=Math.max(s.min,Math.min(s.max,s.x));}if(s.y<s.min||s.y>s.max){s.dy*=-1;s.y=Math.max(s.min,Math.min(s.max,s.y));}if(Math.hypot(player.x-s.x,player.y-s.y)<player.r+13)hurt();});
+    sentries.forEach(s=>{s.x+=s.dx*s.speed*dt;s.y+=s.dy*s.speed*dt;if(s.x<s.min||s.x>s.max){s.dx*=-1;s.x=Core.clamp(s.x,s.min,s.max);}if(s.y<s.min||s.y>s.max){s.dy*=-1;s.y=Core.clamp(s.y,s.min,s.max);}if(Core.circlesOverlap(player.x,player.y,player.r,s.x,s.y,13))hurt();});
     glyphItems.forEach(g=>{g.phase+=dt*3;if(!g.taken&&Math.hypot(player.x-g.x,player.y-g.y)<player.r+13){g.taken=true;glyphs++;score+=100;burst(g.x,g.y,"#63d7c5",18);$("glyphLabel").textContent=glyphs+" / "+glyphItems.length;updateHUD();$("objectiveText").textContent="Glyph secured! "+(glyphItems.length-glyphs)+" remaining."; }});
     winds.forEach(w=>w.phase+=dt*2);
     particles=particles.filter(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.97;p.vy*=.97;p.life-=dt;return p.life>0;});
@@ -115,7 +115,7 @@
   window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();keys[e.key]=true;keys[k]=true;if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();if(k==="e"&&!e.repeat&&running&&!paused)rotateGate();if(k==="p"&&!e.repeat&&running){$("pauseBtn").click();}});
   window.addEventListener("keyup",e=>{keys[e.key]=false;keys[e.key.toLowerCase()]=false;});
   // Click a nearby gate to rotate it too (useful for mouse users).
-  canvas.addEventListener("click",e=>{if(!running||paused)return;const r=canvas.getBoundingClientRect();const x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;gates.forEach(g=>{if(x>=g.x-20&&x<=g.x+g.w+20&&y>=g.y-20&&y<=g.y+g.h+20){g.open=!g.open;burst(g.x+g.w/2,g.y+g.h/2,"#e6b65c",12);}});});
+  canvas.addEventListener("click",e=>{if(!running||paused)return;const r=canvas.getBoundingClientRect();const point=Core.pointerToCanvas(e.clientX,e.clientY,r,W,H);if(!point)return;gates.forEach(g=>{if(point.x>=g.x-20&&point.x<=g.x+g.w+20&&point.y>=g.y-20&&point.y<=g.y+g.h+20){g.open=!g.open;burst(g.x+g.w/2,g.y+g.h/2,"#e6b65c",12);}});});
   loadLevel(0);running=false;
   showOverlay("MISSION BRIEFING","Enter the Monolith","Collect all three glowing glyphs, rotate prism gates to open safe corridors, avoid red patrol sentries and reach the exit. You have three lives.","Start Game",()=>loadLevel(0));
   requestAnimationFrame(loop);

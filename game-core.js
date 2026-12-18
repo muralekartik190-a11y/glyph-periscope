@@ -1,0 +1,36 @@
+(function (root, factory) {
+  const core = factory();
+  if (typeof module === "object" && module.exports) module.exports = core;
+  if (root) root.GlyphPeriscopeCore = core;
+})(typeof globalThis === "object" ? globalThis : this, function () {
+  "use strict";
+
+  function clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value));
+  }
+
+  function circleRect(cx, cy, radius, rect) {
+    const nearestX = clamp(cx, rect.x, rect.x + rect.w);
+    const nearestY = clamp(cy, rect.y, rect.y + rect.h);
+    return (cx - nearestX) ** 2 + (cy - nearestY) ** 2 <= radius ** 2;
+  }
+
+  function circlesOverlap(ax, ay, ar, bx, by, br) {
+    return (ax - bx) ** 2 + (ay - by) ** 2 <= (ar + br) ** 2;
+  }
+
+  function normalizeVector(x, y) {
+    const length = Math.hypot(x, y);
+    return length === 0 ? { x: 0, y: 0 } : { x: x / length, y: y / length };
+  }
+
+  function pointerToCanvas(clientX, clientY, rect, width, height) {
+    if (rect.width <= 0 || rect.height <= 0) return null;
+    return {
+      x: (clientX - rect.left) * width / rect.width,
+      y: (clientY - rect.top) * height / rect.height
+    };
+  }
+
+  return { clamp, circleRect, circlesOverlap, normalizeVector, pointerToCanvas };
+});
