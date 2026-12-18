@@ -9,6 +9,7 @@
   const Core = window.GlyphPeriscopeCore;
   const $ = (id) => document.getElementById(id);
   const W = 960, H = 600, TILE = 48;
+  const State = { TITLE: "title", PLAYING: "playing", PAUSED: "paused", STAGE_CLEAR: "stage-clear", WON: "won", LOST: "lost" };
   function resizeCanvas() {
     const size = Core.canvasBackingSize(W, H, window.devicePixelRatio || 1);
     if (canvas.width !== size.width || canvas.height !== size.height) {
@@ -21,7 +22,7 @@
   window.addEventListener("resize", resizeCanvas);
   const keys = {};
   let levelIndex = 0, score = 0, lives = 3, glyphs = 0;
-  let player, sentries, glyphItems, gates, winds, exit, walls, running = false, paused = false;
+  let player, sentries, glyphItems, gates, winds, exit, walls, gameState = State.TITLE;
   let lastTime = 0, accumulator = 0, invulnerable = 0, particles = [], messageTimer = 0;
   const FIXED_STEP = 1 / 60;
   const levelData = [
@@ -43,7 +44,7 @@
     sentries=d.sentries.map(([x,y,dx,dy,min,max])=>({x,y,dx,dy,min,max,speed:75+index*8,phase:Math.random()*6}));
     glyphItems=d.glyphs.map(([x,y])=>({x,y,taken:false,phase:Math.random()*6}));
     winds=d.winds.map(w=>({...w,phase:Math.random()*5}));
-    particles=[]; invulnerable=1.2; paused=false; running=true;
+    particles=[]; invulnerable=1.2; gameState=State.PLAYING;
     $("levelLabel").textContent=String(index+1).padStart(2,"0")+" / 05";
     $("glyphLabel").textContent="0 / "+glyphItems.length;
     $("levelName").textContent="Level "+(index+1)+" — "+d.name;
@@ -83,17 +84,18 @@
     $("objectiveText").textContent="Hit by a sentry! Be careful — "+lives+" lives left.";
   }
   function update(dt){
-    if(!running||paused)return;
+    if(gameState!==State.PLAYING)return;
     invulnerable=Math.max(0,invulnerable-dt);messageTimer=Math.max(0,messageTimer-dt);
     movePlayer(dt);
     sentries.forEach(s=>{s.x+=s.dx*s.speed*dt;s.y+=s.dy*s.speed*dt;if(s.x<s.min||s.x>s.max){s.dx*=-1;s.x=Core.clamp(s.x,s.min,s.max);}if(s.y<s.min||s.y>s.max){s.dy*=-1;s.y=Core.clamp(s.y,s.min,s.max);}if(Core.circlesOverlap(player.x,player.y,player.r,s.x,s.y,13))hurt();});
+    if(gameState!==State.PLAYING)return;
     glyphItems.forEach(g=>{g.phase+=dt*3;if(!g.taken&&Math.hypot(player.x-g.x,player.y-g.y)<player.r+13){g.taken=true;glyphs++;score+=100;burst(g.x,g.y,"#63d7c5",18);$("glyphLabel").textContent=glyphs+" / "+glyphItems.length;updateHUD();$("objectiveText").textContent="Glyph secured! "+(glyphItems.length-glyphs)+" remaining."; }});
     winds.forEach(w=>w.phase+=dt*2);
     particles=particles.filter(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.97;p.vy*=.97;p.life-=dt;return p.life>0;});
     if(glyphs===glyphItems.length&&Math.hypot(player.x-exit.x,player.y-exit.y)<player.r+exit.r){
       score+=250;updateHUD();
       if(levelIndex===4)endGame(true);else{
-        running=false;
+        gameState=State.STAGE_CLEAR;
         showOverlay("STAGE CLEARED","Level "+(levelIndex+1)+" Complete!","Excellent work. Your glyphs unlocked the next sandstone court.", "Next Level",()=>loadLevel(levelIndex+1));
       }
     }
@@ -126,7 +128,7 @@
   function loop(t) {
     const dt = Core.frameDeltaSeconds(t, lastTime, 0.1);
     lastTime = t;
-    if (!running || paused) {
+    if (gameState !== State.PLAYING) {
       accumulator = 0;
     } else {
       accumulator += dt;
@@ -140,16 +142,30 @@
   }
   function showOverlay(eyebrow,title,text,button,action){$("overlayEyebrow").textContent=eyebrow;$("overlayTitle").textContent=title;$("overlayText").textContent=text;$("overlayBtn").textContent=button;$("overlayBtn").onclick=action;$("overlay").classList.remove("hidden");}
   function endGame(won){
-    running=false;paused=false;
+    gameState=won?State.WON:State.LOST;
     showOverlay(won?"MISSION COMPLETE":"MISSION FAILED",won?"The Monolith Is Restored!":"Explorer Down",won?"You cleared all five courts and mastered the Glyph Periscope. Final score: "+score:"You ran out of integrity. Final score: "+score,won?"Play Again":"Try Again",()=>{score=0;lives=3;loadLevel(0);});
   }
   $("overlayBtn").onclick=()=>loadLevel(0);
-  $("pauseBtn").addEventListener("click",()=>{if(!running)return;paused=!paused;$("pauseBtn").textContent=paused?"Resume":"Pause";if(paused)showOverlay("PAUSED","Take a breath","The sandstone court is waiting. Resume when you are ready.","Resume",()=>{$("overlay").classList.add("hidden");paused=false;$("pauseBtn").textContent="Pause";});else $("overlay").classList.add("hidden");});
-  window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();keys[e.key]=true;keys[k]=true;if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();if(k==="e"&&!e.repeat&&running&&!paused)rotateGate();if(k==="p"&&!e.repeat&&running){$("pauseBtn").click();}});
+  $("pauseBtn").addEventListener("click",()=>{
+    if(gameState===State.PLAYING){
+      gameState=State.PAUSED;
+      $("pauseBtn").textContent="Resume";
+      showOverlay("PAUSED","Take a breath","The sandstone court is waiting. Resume when you are ready.","Resume",()=>{
+        $("overlay").classList.add("hidden");
+        gameState=State.PLAYING;
+        $("pauseBtn").textContent="Pause";
+      });
+    }else if(gameState===State.PAUSED){
+      $("overlay").classList.add("hidden");
+      gameState=State.PLAYING;
+      $("pauseBtn").textContent="Pause";
+    }
+  });
+  window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();keys[e.key]=true;keys[k]=true;if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();if(k==="e"&&!e.repeat&&gameState===State.PLAYING)rotateGate();if(k==="p"&&!e.repeat&&(gameState===State.PLAYING||gameState===State.PAUSED))$("pauseBtn").click();});
   window.addEventListener("keyup",e=>{keys[e.key]=false;keys[e.key.toLowerCase()]=false;});
   // Click a nearby gate to rotate it too (useful for mouse users).
-  canvas.addEventListener("click",e=>{if(!running||paused)return;const r=canvas.getBoundingClientRect();const point=Core.pointerToCanvas(e.clientX,e.clientY,r,W,H);if(!point)return;gates.forEach(g=>{if(point.x>=g.x-20&&point.x<=g.x+g.w+20&&point.y>=g.y-20&&point.y<=g.y+g.h+20){g.open=!g.open;burst(g.x+g.w/2,g.y+g.h/2,"#e6b65c",12);}});});
-  loadLevel(0);running=false;
+  canvas.addEventListener("click",e=>{if(gameState!==State.PLAYING)return;const r=canvas.getBoundingClientRect();const point=Core.pointerToCanvas(e.clientX,e.clientY,r,W,H);if(!point)return;gates.forEach(g=>{if(point.x>=g.x-20&&point.x<=g.x+g.w+20&&point.y>=g.y-20&&point.y<=g.y+g.h+20){g.open=!g.open;burst(g.x+g.w/2,g.y+g.h/2,"#e6b65c",12);}});});
+  loadLevel(0);gameState=State.TITLE;
   showOverlay("MISSION BRIEFING","Enter the Monolith","Collect all three glowing glyphs, rotate prism gates to open safe corridors, avoid red patrol sentries and reach the exit. You have three lives.","Start Game",()=>loadLevel(0));
   requestAnimationFrame(loop);
 })();
