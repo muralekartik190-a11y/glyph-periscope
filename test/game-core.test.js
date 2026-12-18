@@ -18,6 +18,16 @@ test("circle collision and vector normalization handle overlap and zero directio
   assert.deepEqual(core.normalizeVector(0, 0), { x: 0, y: 0 });
 });
 
+test("nearest gate selection returns one closest eligible target", () => {
+  const gates = [
+    { x: 0, y: 0, w: 20, h: 20 },
+    { x: 40, y: 0, w: 20, h: 20 }
+  ];
+  assert.equal(core.nearestByCenter(gates, 48, 10, 20), gates[1]);
+  assert.equal(core.nearestByCenter(gates, 30, 10, 100, gate => gate.x === 40), gates[1]);
+  assert.equal(core.nearestByCenter(gates, 30, 10, 5), null);
+});
+
 test("pointer coordinates map through a scaled canvas rectangle", () => {
   const rect = { left: 20, top: 10, width: 480, height: 300 };
   assert.deepEqual(core.pointerToCanvas(260, 160, rect, 960, 600), { x: 480, y: 300 });

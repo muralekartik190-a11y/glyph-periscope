@@ -69,10 +69,16 @@
     if(!blocked(player.x,player.y+dy,player.r))player.y+=dy;
     winds.forEach(w=>{if(player.x>w.x&&player.x<w.x+w.w&&player.y>w.y&&player.y<w.y+w.h)player.x+=w.dir*105*dt;});
   }
+  function toggleGate(gate) {
+    gate.open=!gate.open;
+    burst(gate.x+gate.w/2,gate.y+gate.h/2,"#e6b65c",12);
+    score+=10;
+    updateHUD();
+    $("objectiveText").textContent=gate.open?"Prism gate opened. Find the safe corridor!":"Prism gate closed.";
+  }
   function rotateGate(){
-    let nearest=null,dist=65;
-    gates.forEach(g=>{const d=Math.hypot(player.x-(g.x+g.w/2),player.y-(g.y+g.h/2));if(d<dist){dist=d;nearest=g;}});
-    if(nearest){nearest.open=!nearest.open;burst(nearest.x+nearest.w/2,nearest.y+nearest.h/2,"#e6b65c",12);score+=10;updateHUD();$("objectiveText").textContent=nearest.open?"Prism gate opened. Find the safe corridor!":"Prism gate closed."; }
+    const nearest=Core.nearestByCenter(gates,player.x,player.y,65);
+    if(nearest)toggleGate(nearest);
     else {$("objectiveText").textContent="Move closer to a prism gate to rotate it.";messageTimer=1.5;}
   }
   function burst(x,y,color,n){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=35+Math.random()*130;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.45+Math.random()*.45,color});}}
@@ -178,7 +184,14 @@
   window.addEventListener("blur",clearKeys);
   document.addEventListener("visibilitychange",()=>{if(document.hidden)clearKeys();});
   // Click a nearby gate to rotate it too (useful for mouse users).
-  canvas.addEventListener("click",e=>{if(gameState!==State.PLAYING)return;const r=canvas.getBoundingClientRect();const point=Core.pointerToCanvas(e.clientX,e.clientY,r,W,H);if(!point)return;gates.forEach(g=>{if(point.x>=g.x-20&&point.x<=g.x+g.w+20&&point.y>=g.y-20&&point.y<=g.y+g.h+20){g.open=!g.open;burst(g.x+g.w/2,g.y+g.h/2,"#e6b65c",12);}});});
+  canvas.addEventListener("click",e=>{
+    if(gameState!==State.PLAYING)return;
+    const r=canvas.getBoundingClientRect();
+    const point=Core.pointerToCanvas(e.clientX,e.clientY,r,W,H);
+    if(!point)return;
+    const nearest=Core.nearestByCenter(gates,point.x,point.y,Infinity,g=>point.x>=g.x-20&&point.x<=g.x+g.w+20&&point.y>=g.y-20&&point.y<=g.y+g.h+20);
+    if(nearest)toggleGate(nearest);
+  });
   loadLevel(0);gameState=State.TITLE;
   showOverlay("MISSION BRIEFING","Enter the Monolith","Collect all three glowing glyphs, rotate prism gates to open safe corridors, avoid red patrol sentries and reach the exit. You have three lives.","Start Game",()=>loadLevel(0));
   requestAnimationFrame(loop);

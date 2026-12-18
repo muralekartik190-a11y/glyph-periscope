@@ -19,6 +19,20 @@
     return (ax - bx) ** 2 + (ay - by) ** 2 <= (ar + br) ** 2;
   }
 
+  function nearestByCenter(items, x, y, maxDistance, predicate) {
+    let nearest = null;
+    let nearestDistance = maxDistance;
+    for (const item of items) {
+      if (predicate && !predicate(item)) continue;
+      const distance = Math.hypot(x - (item.x + item.w / 2), y - (item.y + item.h / 2));
+      if (distance < nearestDistance) {
+        nearest = item;
+        nearestDistance = distance;
+      }
+    }
+    return nearest;
+  }
+
   function normalizeVector(x, y) {
     const length = Math.hypot(x, y);
     return length === 0 ? { x: 0, y: 0 } : { x: x / length, y: y / length };
@@ -44,5 +58,5 @@
     return clamp((now - previous) / 1000, 0, maximum);
   }
 
-  return { clamp, circleRect, circlesOverlap, normalizeVector, pointerToCanvas, canvasBackingSize, frameDeltaSeconds };
+  return { clamp, circleRect, circlesOverlap, nearestByCenter, normalizeVector, pointerToCanvas, canvasBackingSize, frameDeltaSeconds };
 });
