@@ -104,7 +104,7 @@ test("game boots, starts, pauses, resumes, and renders without browser APIs", ()
   assert.equal(get("overlay").classList.contains("hidden"), true);
 
   game.frames.shift()(16);
-  game.windowListeners.keydown[0]({ key: "p", repeat: false, target: null, preventDefault() {} });
+  game.windowListeners.keydown[0]({ key: "Escape", repeat: false, target: null, preventDefault() {} });
   assert.equal(get("overlayTitle").textContent, "Take a breath");
   get("overlayBtn").click();
   assert.equal(get("overlay").classList.contains("hidden"), true);

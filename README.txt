@@ -21,7 +21,7 @@ You can also double-click `index.html` to open it in a browser, but Live Server 
 ## Controls
 - Move: `W A S D` or arrow keys
 - Rotate the nearest prism gate: `E`
-- Pause / resume: `P` or the Pause button
+- Pause / resume: `P`, `Escape`, or the Pause button
 - Mouse: click a prism gate to toggle it
 
 ## Goal

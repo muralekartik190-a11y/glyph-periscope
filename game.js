@@ -232,7 +232,10 @@
     const movementKey=["arrowup","arrowdown","arrowleft","arrowright","w","a","s","d"].includes(k);
     if(movementKey&&gameState===State.PLAYING)e.preventDefault();
     if(k==="e"&&!e.repeat&&gameState===State.PLAYING)rotateGate();
-    if(k==="p"&&!e.repeat&&(gameState===State.PLAYING||gameState===State.PAUSED))$("pauseBtn").click();
+    if((k==="p"||k==="escape")&&!e.repeat&&(gameState===State.PLAYING||gameState===State.PAUSED)){
+      e.preventDefault();
+      $("pauseBtn").click();
+    }
   });
   window.addEventListener("keyup",e=>{keys[e.key]=false;keys[e.key.toLowerCase()]=false;});
   window.addEventListener("blur",clearKeys);
