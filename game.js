@@ -10,21 +10,25 @@
   const $ = (id) => document.getElementById(id);
   const W = 960, H = 600, TILE = 48;
   const State = { TITLE: "title", PLAYING: "playing", PAUSED: "paused", STAGE_CLEAR: "stage-clear", WON: "won", LOST: "lost" };
-  function resizeCanvas() {
-    const size = Core.canvasBackingSize(W, H, window.devicePixelRatio || 1);
-    if (canvas.width !== size.width || canvas.height !== size.height) {
-      canvas.width = size.width;
-      canvas.height = size.height;
-    }
-    ctx.setTransform(size.ratio, 0, 0, size.ratio, 0, 0);
-  }
-  resizeCanvas();
-  window.addEventListener("resize", resizeCanvas);
   const keys = {};
   let levelIndex = 0, score = 0, lives = 3, glyphs = 0;
   let player, sentries, glyphItems, gates, winds, exit, walls, gameState = State.TITLE;
   let lastTime = 0, accumulator = 0, invulnerable = 0, particles = [], messageTimer = 0;
   const FIXED_STEP = 1 / 60;
+  function resizeCanvas() {
+    const size = Core.canvasBackingSize(W, H, window.devicePixelRatio || 1);
+    [canvas, staticCanvas].forEach(layer=>{
+      if(layer.width!==size.width||layer.height!==size.height){
+        layer.width=size.width;
+        layer.height=size.height;
+      }
+    });
+    ctx.setTransform(size.ratio, 0, 0, size.ratio, 0, 0);
+    staticCtx.setTransform(size.ratio, 0, 0, size.ratio, 0, 0);
+    if(walls)renderStaticLayer();
+  }
+  resizeCanvas();
+  window.addEventListener("resize", resizeCanvas);
   const levelData = [
     {name:"First Etching", subtitle:"Learn the prism paths", player:[72,528], exit:[888,72], glyphs:[[240,528],[480,288],[816,144]], walls:[[3,2],[3,3],[3,4],[7,1],[7,2],[7,3],[11,8],[11,9]], gates:[{x:384,y:240,vertical:true,open:false},{x:624,y:432,vertical:false,open:true}], sentries:[[432,144,1,0,90,432],[720,336,0,1,300,480]], winds:[]},
     {name:"Patrol Watch",subtitle:"Read the sentry routes",player:[72,528],exit:[888,72],glyphs:[[192,144],[480,528],[816,384]],walls:[[4,1],[4,2],[4,3],[4,4],[8,7],[8,8],[8,9],[10,2],[10,3]],gates:[{x:288,y:336,vertical:false,open:false},{x:672,y:192,vertical:true,open:false}],sentries:[[288,144,1,0,160,432],[576,384,0,1,144,480],[768,240,1,0,96,240]],winds:[]},

@@ -20,11 +20,12 @@ function makeContext() {
   return methods;
 }
 
-function bootGame() {
+function bootGame(devicePixelRatio = 1) {
   const elements = new Map();
   const frames = [];
   const windowListeners = {};
   const documentListeners = {};
+  let offscreenCanvas;
   class Element {
     constructor(id) {
       this.id = id;
@@ -58,14 +59,15 @@ function bootGame() {
       return elements.get(id);
     },
     createElement() {
-      return new Element("offscreen");
+      offscreenCanvas = new Element("offscreen");
+      return offscreenCanvas;
     },
     addEventListener(name, callback) {
       (documentListeners[name] ||= []).push(callback);
     }
   };
   const window = {
-    devicePixelRatio: 1,
+    devicePixelRatio,
     addEventListener(name, callback) {
       (windowListeners[name] ||= []).push(callback);
     }
@@ -79,7 +81,7 @@ function bootGame() {
   };
   window.GlyphPeriscopeCore = core;
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", "game.js"), "utf8"), sandbox);
-  return { document, elements, frames, windowListeners, documentListeners };
+  return { document, elements, frames, windowListeners, documentListeners, offscreenCanvas };
 }
 
 test("game boots, starts, pauses, resumes, and renders without browser APIs", () => {
@@ -102,4 +104,12 @@ test("game boots, starts, pauses, resumes, and renders without browser APIs", ()
 
   game.frames.shift()(32);
   assert.equal(game.frames.length, 1);
+});
+
+test("high-DPI sizing keeps both visible and cached layers sharp", () => {
+  const game = bootGame(2);
+  assert.equal(game.elements.get("gameCanvas").width, 1920);
+  assert.equal(game.elements.get("gameCanvas").height, 1200);
+  assert.equal(game.offscreenCanvas.width, 1920);
+  assert.equal(game.offscreenCanvas.height, 1200);
 });
