@@ -21,7 +21,7 @@ function makeContext() {
   return methods;
 }
 
-function bootGame(devicePixelRatio = 1) {
+function bootGame(devicePixelRatio = 1, gameLevels = levels) {
   const elements = new Map();
   const frames = [];
   const windowListeners = {};
@@ -86,7 +86,7 @@ function bootGame(devicePixelRatio = 1) {
     requestAnimationFrame: callback => frames.push(callback)
   };
   window.GlyphPeriscopeCore = core;
-  window.GlyphPeriscopeLevels = levels;
+  window.GlyphPeriscopeLevels = gameLevels;
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", "game.js"), "utf8"), sandbox);
   return { document, elements, frames, windowListeners, documentListeners, offscreenCanvas };
 }
@@ -130,4 +130,26 @@ test("high-DPI sizing keeps both visible and cached layers sharp", () => {
   assert.equal(game.elements.get("gameCanvas").height, 1200);
   assert.equal(game.offscreenCanvas.width, 1920);
   assert.equal(game.offscreenCanvas.height, 1200);
+});
+
+test("the configured final stage reaches the win screen", () => {
+  const finalLevel = {
+    name: "Test Court",
+    subtitle: "test",
+    player: [48, 48],
+    exit: [48, 48],
+    glyphs: [[48, 48]],
+    walls: [],
+    gates: [],
+    sentries: [],
+    winds: []
+  };
+  const game = bootGame(1, [finalLevel]);
+  const get = id => game.elements.get(id);
+  get("overlayBtn").click();
+  assert.equal(get("levelLabel").textContent, "01 / 01");
+  game.frames.shift()(16);
+  game.frames.shift()(33);
+  assert.equal(get("overlayEyebrow").textContent, "MISSION COMPLETE");
+  assert.match(get("overlayText").textContent, /cleared all 1 court and/);
 });

@@ -42,7 +42,7 @@
     glyphItems=d.glyphs.map(([x,y])=>({x,y,taken:false,phase:Math.random()*6}));
     winds=d.winds.map(w=>({...w,phase:Math.random()*5}));
     particles=[]; simulationTime=0; invulnerable=1.2; gameState=State.PLAYING;
-    $("levelLabel").textContent=String(index+1).padStart(2,"0")+" / 05";
+    $("levelLabel").textContent=String(index+1).padStart(2,"0")+" / "+String(levelData.length).padStart(2,"0");
     $("glyphLabel").textContent="0 / "+glyphItems.length;
     $("glyphProgress").max=glyphItems.length;
     $("glyphProgress").value=0;
@@ -120,7 +120,7 @@
     particles=particles.filter(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.97;p.vy*=.97;p.life-=dt;return p.life>0;});
     if(glyphs===glyphItems.length&&Math.hypot(player.x-exit.x,player.y-exit.y)<player.r+exit.r){
       score+=250;updateHUD();
-      if(levelIndex===4)endGame(true);else{
+      if(levelIndex===levelData.length-1)endGame(true);else{
         gameState=State.STAGE_CLEAR;
         showOverlay("STAGE CLEARED","Level "+(levelIndex+1)+" Complete!","Excellent work. Your glyphs unlocked the next sandstone court.", "Next Level",()=>loadLevel(levelIndex+1));
       }
@@ -219,7 +219,7 @@
   function showOverlay(eyebrow,title,text,button,action){$("overlayEyebrow").textContent=eyebrow;$("overlayTitle").textContent=title;$("overlayText").textContent=text;$("overlayBtn").textContent=button;$("overlayBtn").onclick=action;$("overlay").classList.remove("hidden");$("overlayBtn").focus();}
   function endGame(won){
     gameState=won?State.WON:State.LOST;
-    showOverlay(won?"MISSION COMPLETE":"MISSION FAILED",won?"The Monolith Is Restored!":"Explorer Down",won?"You cleared all five courts and mastered the Glyph Periscope. Final score: "+score:"You ran out of integrity. Final score: "+score,won?"Play Again":"Try Again",restartRun);
+    showOverlay(won?"MISSION COMPLETE":"MISSION FAILED",won?"The Monolith Is Restored!":"Explorer Down",won?"You cleared all "+levelData.length+" court"+(levelData.length===1?"":"s")+" and mastered the Glyph Periscope. Final score: "+score:"You ran out of integrity. Final score: "+score,won?"Play Again":"Try Again",restartRun);
   }
   function restartRun(){
     score=0;
