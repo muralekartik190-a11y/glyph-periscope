@@ -1,0 +1,104 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const core = require("../game-core.js");
+
+function makeContext() {
+  const methods = new Proxy({}, {
+    get(target, property) {
+      if (property === "createLinearGradient") {
+        return () => ({ addColorStop() {} });
+      }
+      if (!(property in target)) target[property] = () => {};
+      return target[property];
+    }
+  });
+  return methods;
+}
+
+function bootGame() {
+  const elements = new Map();
+  const frames = [];
+  const windowListeners = {};
+  const documentListeners = {};
+  class Element {
+    constructor(id) {
+      this.id = id;
+      this.textContent = "";
+      this.listeners = {};
+      this.classes = new Set();
+      this.classList = {
+        add: name => this.classes.add(name),
+        remove: name => this.classes.delete(name),
+        contains: name => this.classes.has(name)
+      };
+    }
+    addEventListener(name, callback) {
+      (this.listeners[name] ||= []).push(callback);
+    }
+    click() {
+      for (const callback of this.listeners.click || []) callback({});
+      if (this.onclick) this.onclick();
+    }
+    getContext() {
+      return makeContext();
+    }
+    getBoundingClientRect() {
+      return { left: 0, top: 0, width: 960, height: 600 };
+    }
+  }
+  const document = {
+    hidden: false,
+    getElementById(id) {
+      if (!elements.has(id)) elements.set(id, new Element(id));
+      return elements.get(id);
+    },
+    createElement() {
+      return new Element("offscreen");
+    },
+    addEventListener(name, callback) {
+      (documentListeners[name] ||= []).push(callback);
+    }
+  };
+  const window = {
+    devicePixelRatio: 1,
+    addEventListener(name, callback) {
+      (windowListeners[name] ||= []).push(callback);
+    }
+  };
+  const sandbox = {
+    document,
+    window,
+    Math,
+    performance: { now: () => 0 },
+    requestAnimationFrame: callback => frames.push(callback)
+  };
+  window.GlyphPeriscopeCore = core;
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", "game.js"), "utf8"), sandbox);
+  return { document, elements, frames, windowListeners, documentListeners };
+}
+
+test("game boots, starts, pauses, resumes, and renders without browser APIs", () => {
+  const game = bootGame();
+  const get = id => game.elements.get(id);
+  assert.equal(get("overlayTitle").textContent, "Enter the Monolith");
+  assert.equal(get("overlayBtn").textContent, "Start Game");
+
+  get("overlayBtn").click();
+  assert.equal(get("levelLabel").textContent, "01 / 05");
+  assert.equal(get("overlay").classList.contains("hidden"), true);
+
+  game.frames.shift()(16);
+  game.windowListeners.keydown[0]({ key: "p", repeat: false, target: null, preventDefault() {} });
+  assert.equal(get("overlayTitle").textContent, "Take a breath");
+  get("overlayBtn").click();
+  assert.equal(get("overlay").classList.contains("hidden"), true);
+  assert.equal(get("pauseBtn").textContent, "Pause");
+
+  game.frames.shift()(32);
+  assert.equal(game.frames.length, 1);
+});
