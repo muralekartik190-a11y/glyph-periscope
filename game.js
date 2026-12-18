@@ -201,7 +201,12 @@
   function showOverlay(eyebrow,title,text,button,action){$("overlayEyebrow").textContent=eyebrow;$("overlayTitle").textContent=title;$("overlayText").textContent=text;$("overlayBtn").textContent=button;$("overlayBtn").onclick=action;$("overlay").classList.remove("hidden");$("overlayBtn").focus();}
   function endGame(won){
     gameState=won?State.WON:State.LOST;
-    showOverlay(won?"MISSION COMPLETE":"MISSION FAILED",won?"The Monolith Is Restored!":"Explorer Down",won?"You cleared all five courts and mastered the Glyph Periscope. Final score: "+score:"You ran out of integrity. Final score: "+score,won?"Play Again":"Try Again",()=>{score=0;lives=3;loadLevel(0);});
+    showOverlay(won?"MISSION COMPLETE":"MISSION FAILED",won?"The Monolith Is Restored!":"Explorer Down",won?"You cleared all five courts and mastered the Glyph Periscope. Final score: "+score:"You ran out of integrity. Final score: "+score,won?"Play Again":"Try Again",restartRun);
+  }
+  function restartRun(){
+    score=0;
+    lives=3;
+    loadLevel(0);
   }
   $("overlayBtn").onclick=()=>loadLevel(0);
   $("pauseBtn").addEventListener("click",()=>{
@@ -232,6 +237,11 @@
     const movementKey=["arrowup","arrowdown","arrowleft","arrowright","w","a","s","d"].includes(k);
     if(movementKey&&gameState===State.PLAYING)e.preventDefault();
     if(k==="e"&&!e.repeat&&gameState===State.PLAYING)rotateGate();
+    if(k==="r"&&!e.repeat&&gameState===State.PLAYING){
+      gameState=State.PAUSED;
+      $("pauseBtn").textContent="Resume";
+      showOverlay("RESTART RUN","Restart the expedition?","Your score, lives, and level progress will reset.","Restart Run",restartRun);
+    }
     if((k==="p"||k==="escape")&&!e.repeat&&(gameState===State.PLAYING||gameState===State.PAUSED)){
       e.preventDefault();
       $("pauseBtn").click();
