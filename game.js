@@ -2,6 +2,10 @@
   "use strict";
   const canvas = document.getElementById("gameCanvas");
   const ctx = canvas.getContext("2d");
+  const staticCanvas = document.createElement("canvas");
+  staticCanvas.width = 960;
+  staticCanvas.height = 600;
+  const staticCtx = staticCanvas.getContext("2d");
   const Core = window.GlyphPeriscopeCore;
   const $ = (id) => document.getElementById(id);
   const W = 960, H = 600, TILE = 48;
@@ -34,6 +38,7 @@
     exit={x:d.exit[0],y:d.exit[1],r:20};
     walls=d.walls.map(([x,y])=>({x:x*TILE,y:y*TILE,w:TILE,h:TILE}));
     gates=d.gates.map(g=>({...g,w:g.vertical?18:68,h:g.vertical?68:18,angle:0}));
+    renderStaticLayer();
     sentries=d.sentries.map(([x,y,dx,dy,min,max])=>({x,y,dx,dy,min,max,speed:75+index*8,phase:Math.random()*6}));
     glyphItems=d.glyphs.map(([x,y])=>({x,y,taken:false,phase:Math.random()*6}));
     winds=d.winds.map(w=>({...w,phase:Math.random()*5}));
@@ -92,18 +97,21 @@
       }
     }
   }
-  function draw(){
+  function renderStaticLayer() {
+    staticCtx.clearRect(0,0,W,H);
+    const grad=staticCtx.createLinearGradient(0,0,W,H);grad.addColorStop(0,"#293943");grad.addColorStop(1,"#17242c");staticCtx.fillStyle=grad;staticCtx.fillRect(0,0,W,H);
+    staticCtx.strokeStyle="#ffffff0b";staticCtx.lineWidth=1;
+    for(let x=0;x<W;x+=TILE){staticCtx.beginPath();staticCtx.moveTo(x,0);staticCtx.lineTo(x,H);staticCtx.stroke();}
+    for(let y=0;y<H;y+=TILE){staticCtx.beginPath();staticCtx.moveTo(0,y);staticCtx.lineTo(W,y);staticCtx.stroke();}
+    staticCtx.strokeStyle="#b78b52";staticCtx.lineWidth=8;staticCtx.strokeRect(4,4,W-8,H-8);
+    walls.forEach(w=>{staticCtx.fillStyle="#8b7257";staticCtx.fillRect(w.x,w.y,w.w,w.h);staticCtx.fillStyle="#b4936d";staticCtx.fillRect(w.x+4,w.y+4,w.w-8,8);staticCtx.strokeStyle="#493f35";staticCtx.strokeRect(w.x+.5,w.y+.5,w.w-1,w.h-1);});
+  }
+  function draw() {
     ctx.clearRect(0,0,W,H);
-    const grad=ctx.createLinearGradient(0,0,W,H);grad.addColorStop(0,"#293943");grad.addColorStop(1,"#17242c");ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
-    ctx.strokeStyle="#ffffff0b";ctx.lineWidth=1;
-    for(let x=0;x<W;x+=TILE){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
-    for(let y=0;y<H;y+=TILE){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
-    // Sandstone court borders
-    ctx.strokeStyle="#b78b52";ctx.lineWidth=8;ctx.strokeRect(4,4,W-8,H-8);
+    ctx.drawImage(staticCanvas,0,0,W,H);
     winds.forEach(w=>{ctx.fillStyle="#c5a66a18";ctx.fillRect(w.x,w.y,w.w,w.h);ctx.strokeStyle="#d9bd7a66";ctx.setLineDash([7,7]);ctx.strokeRect(w.x,w.y,w.w,w.h);ctx.setLineDash([]);for(let i=0;i<3;i++){const yy=w.y+20+i*25+Math.sin(w.phase+i)*6;ctx.strokeStyle="#e7c98a66";ctx.beginPath();ctx.moveTo(w.x+12,yy);ctx.quadraticCurveTo(w.x+w.w/2,yy-10,w.x+w.w-12,yy);ctx.stroke();}});
     // exit
     ctx.save();ctx.translate(exit.x,exit.y);ctx.strokeStyle=glyphs===glyphItems.length?"#63d7c5":"#6a7a7f";ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,22+Math.sin(performance.now()/220)*2,0,Math.PI*2);ctx.stroke();ctx.fillStyle=glyphs===glyphItems.length?"#63d7c533":"#65747a22";ctx.beginPath();ctx.arc(0,0,16,0,Math.PI*2);ctx.fill();ctx.fillStyle="#eaf4f0";ctx.font="bold 10px monospace";ctx.textAlign="center";ctx.fillText("EXIT",0,4);ctx.restore();
-    walls.forEach(w=>{ctx.fillStyle="#8b7257";ctx.fillRect(w.x,w.y,w.w,w.h);ctx.fillStyle="#b4936d";ctx.fillRect(w.x+4,w.y+4,w.w-8,8);ctx.strokeStyle="#493f35";ctx.strokeRect(w.x+.5,w.y+.5,w.w-1,w.h-1);});
     gates.forEach(g=>{ctx.fillStyle=g.open?"#3b897e":"#b5793c";ctx.fillRect(g.x,g.y,g.w,g.h);ctx.strokeStyle=g.open?"#81e0ce":"#f0c06a";ctx.lineWidth=3;ctx.strokeRect(g.x+2,g.y+2,g.w-4,g.h-4);ctx.fillStyle="#14242b";ctx.font="bold 10px monospace";ctx.textAlign="center";ctx.fillText(g.open?"OPEN":"PRISM",g.x+g.w/2,g.y+g.h/2+4);});
     glyphItems.forEach(g=>{if(g.taken)return;const r=10+Math.sin(g.phase)*2;ctx.save();ctx.translate(g.x,g.y);ctx.rotate(Math.PI/4);ctx.shadowBlur=20;ctx.shadowColor="#63d7c5";ctx.fillStyle="#63d7c5";ctx.fillRect(-r/2,-r/2,r,r);ctx.restore();});
     sentries.forEach(s=>{ctx.save();ctx.translate(s.x,s.y);ctx.shadowBlur=18;ctx.shadowColor="#ff6666";ctx.fillStyle="#e95d5d";ctx.beginPath();ctx.arc(0,0,13,0,Math.PI*2);ctx.fill();ctx.fillStyle="#351d22";ctx.beginPath();ctx.arc(-4,-2,2,0,Math.PI*2);ctx.arc(4,-2,2,0,Math.PI*2);ctx.fill();ctx.restore();});
